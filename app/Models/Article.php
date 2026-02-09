@@ -43,14 +43,6 @@ class Article extends Model
         return false;
     }
 
-    public function getFeaturedImageAttribute($value)
-    {
-        if ($value) {
-            return 'http://localhost:8000/storage/' . $value;
-        }
-        return null;
-    }
-
     public function getFeaturedImageUrlAttribute()
     {
         if (isset($this->attributes['featured_image']) && $this->attributes['featured_image']) {
@@ -105,7 +97,16 @@ class Article extends Model
 
         static::creating(function ($article) {
             if (empty($article->slug)) {
-                $article->slug = Str::slug($article->title);
+                $baseSlug = Str::slug($article->title);
+                $slug = $baseSlug;
+                $counter = 1;
+                
+                while (Article::where('slug', $slug)->exists()) {
+                    $slug = $baseSlug . '-' . $counter;
+                    $counter++;
+                }
+                
+                $article->slug = $slug;
             }
         });
 

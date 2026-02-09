@@ -22,7 +22,7 @@ class Author extends Model
 
     public function getNameAttribute()
     {
-        return $this->user?->name;
+        return $this->user?->name ?? 'Unknown Author';
     }
 
     protected $casts = [
